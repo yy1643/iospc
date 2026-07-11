@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>8pt 网格系统设计指南 — Alex Chen</title>
+  <link rel="stylesheet" href="design-tokens.css">
+  <style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+body{font-family:var(--font-system);font-size:var(--text-body);color:#000;background:#FFF;line-height:var(--line-height-normal);min-height:100vh;position:relative;overflow-x:hidden}
+:root{--label-primary:#000000;--label-secondary:rgba(60,60,67,0.6);--label-tertiary:rgba(60,60,67,0.3);--separator:rgba(60,60,67,0.12)}
+button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
+
+.bg-orb{position:fixed;border-radius:50%;pointer-events:none;z-index:0;filter:blur(80px);-webkit-filter:blur(80px);opacity:0.5}
+.bg-orb--blue{width:400px;height:400px;top:-120px;right:-80px;background:radial-gradient(circle,#007AFF,rgba(0,122,255,0.04))}
+.bg-orb--purple{width:350px;height:350px;bottom:10%;left:-100px;background:radial-gradient(circle,#AF52DE,rgba(175,82,222,0.04))}
+
+.navbar{position:sticky;top:0;z-index:var(--z-fixed);display:flex;align-items:center;justify-content:space-between;padding:var(--space-3) var(--space-6);background:rgba(255,255,255,0.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--separator);min-height:var(--touch-target-comfortable)}
+.navbar-brand{display:flex;align-items:center;gap:var(--space-3);text-decoration:none;color:var(--label-primary);font-size:var(--text-headline);font-weight:var(--font-weight-semibold)}
+.navbar-brand-icon{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--system-blue),var(--system-purple));border-radius:var(--radius-md)}
+.navbar-links{display:flex;align-items:center;gap:var(--space-1);list-style:none}
+.navbar-link{display:flex;align-items:center;min-height:var(--touch-target-min);padding:var(--space-2) var(--space-4);font-size:var(--text-footnote);font-weight:var(--font-weight-medium);color:var(--label-secondary);text-decoration:none;border-radius:var(--radius-full);transition:color var(--duration-fast) var(--ease-out),background var(--duration-fast) var(--ease-out)}
+.navbar-link:hover{color:var(--label-primary);background:var(--fill-secondary)}
+.navbar-link.active{color:var(--system-blue);background:rgba(0,122,255,0.1)}
+
+.container{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:0 var(--space-6) var(--space-12)}
+
+.back-link{display:inline-flex;align-items:center;gap:var(--space-2);margin:var(--space-6) 0 var(--space-4);font-size:var(--text-footnote);font-weight:var(--font-weight-medium);color:var(--system-blue);text-decoration:none;transition:opacity var(--duration-fast) var(--ease-out)}
+.back-link:hover{opacity:0.8}
+.back-link svg{width:16px;height:16px}
+
+.article-card{position:relative;z-index:1;background:rgba(255,255,255,0.65);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,0.4);border-radius:var(--radius-3xl);padding:var(--space-8);box-shadow:0 8px 32px rgba(0,0,0,0.04)}
+.article-meta{display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-4);font-size:var(--text-footnote);color:var(--label-tertiary)}
+.article-tag{display:inline-flex;font-size:var(--text-caption1);font-weight:var(--font-weight-medium);color:var(--system-blue);background:rgba(0,122,255,0.1);padding:var(--space-0-5) var(--space-2);border-radius:var(--radius-full);text-decoration:none}
+.article-tag:hover{opacity:0.8}
+.article-title{font-size:var(--text-title1);font-weight:var(--font-weight-bold);color:var(--label-primary);margin-bottom:var(--space-4);line-height:var(--line-height-snug)}
+.article-body{font-size:var(--text-body);color:var(--label-primary);line-height:1.8}
+.article-body p{margin-bottom:var(--space-4)}
+.article-body h2{font-size:var(--text-title3);font-weight:var(--font-weight-semibold);margin:var(--space-8) 0 var(--space-3);color:var(--label-primary)}
+.article-body h3{font-size:var(--text-headline);font-weight:var(--font-weight-semibold);margin:var(--space-6) 0 var(--space-2);color:var(--label-primary)}
+.article-body ul,.article-body ol{padding-left:var(--space-5);margin-bottom:var(--space-4)}
+.article-body li{margin-bottom:var(--space-2)}
+.article-body code{font-family:var(--font-mono);font-size:var(--text-footnote);background:rgba(0,122,255,0.08);padding:var(--space-0-5) var(--space-1-5);border-radius:var(--radius-sm)}
+.article-body blockquote{border-left:3px solid var(--system-blue);padding:var(--space-3) var(--space-4);margin:var(--space-4) 0;background:rgba(0,122,255,0.04);border-radius:0 var(--radius-sm) var(--radius-sm) 0;color:var(--label-secondary)}
+
+.footer{position:relative;z-index:1;text-align:center;padding:var(--space-10) var(--space-6) var(--space-8);border-top:1px solid rgba(60,60,67,0.12);max-width:720px;margin:var(--space-8) auto 0}
+.footer-text{font-size:var(--text-footnote);color:var(--label-tertiary)}
+.footer-text a{color:var(--label-secondary);text-decoration:none}
+.footer-text a:hover{color:var(--label-primary)}
+
+@media (max-width:480px){
+  .navbar{padding:var(--space-2) var(--space-4)}
+  .navbar-link{padding:var(--space-2) var(--space-3);font-size:var(--text-caption1)}
+  .container{padding:0 var(--space-4) var(--space-8)}
+  .article-card{padding:var(--space-5);border-radius:var(--radius-2xl)}
+  .article-title{font-size:var(--text-title2)}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.article-card{animation:fadeInUp 0.3s ease-out}
+  </style>
+</head>
+<body>
+  <div class="bg-orb bg-orb--blue" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb--purple" aria-hidden="true"></div>
+
+  <nav class="navbar" role="navigation" aria-label="主导航">
+    <a href="profile.html" class="navbar-brand" aria-label="首页">
+      <span class="navbar-brand-icon">A</span>
+      <span>Alex Chen</span>
+    </a>
+    <ul class="navbar-links" role="list">
+      <li><a href="profile.html" class="navbar-link">首页</a></li>
+      <li><a href="profile.html#posts" class="navbar-link active">博客</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <a href="profile.html#posts" class="back-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      返回文章列表
+    </a>
+
+    <article class="article-card">
+      <div class="article-meta">
+        <time datetime="2026-06-15">2026 年 6 月 15 日</time>
+        <a href="tag.html?tag=design-systems" class="article-tag">设计系统</a>
+      </div>
+      <h1 class="article-title">8pt 网格系统设计指南</h1>
+      <div class="article-body">
+
+        <p>在 Apple 的 Human Interface Guidelines 中，间距是最基础也最重要的设计元素之一。8pt 网格系统（8pt Grid System）是 Apple 推荐的布局基础，它为多设备、多屏幕尺寸提供了统一、和谐的视觉节奏。</p>
+
+        <h2>什么是 8pt 网格？</h2>
+        <p>8pt 网格是指所有元素之间的间距、内边距、外边距都遵循 8 的倍数：8、16、24、32、40、48……这样的数值体系。其核心理念是：<strong>一致性来源于数学关系</strong>。</p>
+
+        <blockquote>「好的设计不是偶然的，它是数学、逻辑与美学的结合。」—— Apple HIG</blockquote>
+
+        <h2>为什么是 8 而不是 10？</h2>
+        <p>8 是一个高度灵活的数字：</p>
+        <ul>
+          <li>它可以被 2、4、8 整除，提供丰富的中间值（4px、8px、16px）</li>
+          <li>它与 Retina 屏幕的像素对齐完美契合（@2x 下 16px = 32px 物理像素）</li>
+          <li>iOS 的界面元素高度（导航栏 44pt、Tab 栏 49pt）都基于 8pt 体系</li>
+        </ul>
+
+        <h2>在 CSS 中的实现</h2>
+        <p>我们使用 CSS 自定义属性来构建 8pt 网格体系：</p>
+        <pre style="background:rgba(0,0,0,0.03);padding:var(--space-4);border-radius:var(--radius-lg);overflow-x:auto;font-family:var(--font-mono);font-size:var(--text-footnote);line-height:1.6"><code>:root {
+  --space-1: 4px;   /* 半个单位 */
+  --space-2: 8px;   /* 1 个单位 — 最小间距 */
+  --space-3: 12px;  /* 1.5 个单位 */
+  --space-4: 16px;  /* 2 个单位 — 常用内边距 */
+  --space-5: 20px;
+  --space-6: 24px;  /* 3 个单位 */
+  --space-8: 32px;  /* 4 个单位 — 卡片间距 */
+  --space-10: 40px;
+  --space-12: 48px; /* 6 个单位 */
+}</code></pre>
+
+        <h2>实践建议</h2>
+        <ul>
+          <li><strong>坚持一套网格</strong>：不要混合 4pt、8pt 和自定义间距</li>
+          <li><strong>内外一致</strong>：外部间距（margin）和内部间距（padding）使用同一体系</li>
+          <li><strong>配合触控目标</strong>：最小触控区域 44×44pt = 5.5 个网格单位</li>
+          <li><strong>关注垂直节奏</strong>：行高、段间距、组件间距保持一致的网格步调</li>
+        </ul>
+
+        <p>8pt 网格不是限制创造力的框架，而是让团队协作更加高效的共同语言。当你习惯了用 8 的倍数思考，就会发现设计过程变得更可预测、更一致、也更 Apple。</p>
+
+      </div>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <p class="footer-text">© 2026 Alex Chen · <a href="profile.html">返回首页</a></p>
+  </footer>
+</body>
+</html>

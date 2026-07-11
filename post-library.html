@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>构建 HIG 兼容的组件库 — Alex Chen</title>
+  <link rel="stylesheet" href="design-tokens.css">
+  <style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+body{font-family:var(--font-system);font-size:var(--text-body);color:#000;background:#FFF;line-height:var(--line-height-normal);min-height:100vh;position:relative;overflow-x:hidden}
+:root{--label-primary:#000000;--label-secondary:rgba(60,60,67,0.6);--label-tertiary:rgba(60,60,67,0.3);--separator:rgba(60,60,67,0.12)}
+button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
+.bg-orb{position:fixed;border-radius:50%;pointer-events:none;z-index:0;filter:blur(80px);-webkit-filter:blur(80px);opacity:0.5}
+.bg-orb--blue{width:400px;height:400px;top:-120px;right:-80px;background:radial-gradient(circle,#007AFF,rgba(0,122,255,0.04))}
+.bg-orb--teal{width:250px;height:250px;top:40%;right:-60px;background:radial-gradient(circle,#5AC8FA,rgba(90,200,250,0.03))}
+.navbar{position:sticky;top:0;z-index:var(--z-fixed);display:flex;align-items:center;justify-content:space-between;padding:var(--space-3) var(--space-6);background:rgba(255,255,255,0.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--separator);min-height:var(--touch-target-comfortable)}
+.navbar-brand{display:flex;align-items:center;gap:var(--space-3);text-decoration:none;color:var(--label-primary);font-size:var(--text-headline);font-weight:var(--font-weight-semibold)}
+.navbar-brand-icon{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--system-blue),var(--system-purple));border-radius:var(--radius-md)}
+.navbar-links{display:flex;align-items:center;gap:var(--space-1);list-style:none}
+.navbar-link{display:flex;align-items:center;min-height:var(--touch-target-min);padding:var(--space-2) var(--space-4);font-size:var(--text-footnote);font-weight:var(--font-weight-medium);color:var(--label-secondary);text-decoration:none;border-radius:var(--radius-full);transition:color var(--duration-fast) var(--ease-out),background var(--duration-fast) var(--ease-out)}
+.navbar-link:hover{color:var(--label-primary);background:var(--fill-secondary)}
+.navbar-link.active{color:var(--system-blue);background:rgba(0,122,255,0.1)}
+.container{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:0 var(--space-6) var(--space-12)}
+.back-link{display:inline-flex;align-items:center;gap:var(--space-2);margin:var(--space-6) 0 var(--space-4);font-size:var(--text-footnote);font-weight:var(--font-weight-medium);color:var(--system-blue);text-decoration:none;transition:opacity var(--duration-fast) var(--ease-out)}
+.back-link:hover{opacity:0.8}
+.back-link svg{width:16px;height:16px}
+.article-card{position:relative;z-index:1;background:rgba(255,255,255,0.65);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,0.4);border-radius:var(--radius-3xl);padding:var(--space-8);box-shadow:0 8px 32px rgba(0,0,0,0.04)}
+.article-meta{display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-4);font-size:var(--text-footnote);color:var(--label-tertiary)}
+.article-tag{display:inline-flex;font-size:var(--text-caption1);font-weight:var(--font-weight-medium);color:var(--system-blue);background:rgba(0,122,255,0.1);padding:var(--space-0-5) var(--space-2);border-radius:var(--radius-full);text-decoration:none}
+.article-tag:hover{opacity:0.8}
+.article-title{font-size:var(--text-title1);font-weight:var(--font-weight-bold);color:var(--label-primary);margin-bottom:var(--space-4);line-height:var(--line-height-snug)}
+.article-body{font-size:var(--text-body);color:var(--label-primary);line-height:1.8}
+.article-body p{margin-bottom:var(--space-4)}
+.article-body h2{font-size:var(--text-title3);font-weight:var(--font-weight-semibold);margin:var(--space-8) 0 var(--space-3);color:var(--label-primary)}
+.article-body h3{font-size:var(--text-headline);font-weight:var(--font-weight-semibold);margin:var(--space-6) 0 var(--space-2);color:var(--label-primary)}
+.article-body ul{padding-left:var(--space-5);margin-bottom:var(--space-4)}
+.article-body li{margin-bottom:var(--space-2)}
+.article-body code{font-family:var(--font-mono);font-size:var(--text-footnote);background:rgba(0,122,255,0.08);padding:var(--space-0-5) var(--space-1-5);border-radius:var(--radius-sm)}
+.article-body blockquote{border-left:3px solid var(--system-blue);padding:var(--space-3) var(--space-4);margin:var(--space-4) 0;background:rgba(0,122,255,0.04);border-radius:0 var(--radius-sm) var(--radius-sm) 0;color:var(--label-secondary)}
+.footer{position:relative;z-index:1;text-align:center;padding:var(--space-10) var(--space-6) var(--space-8);border-top:1px solid rgba(60,60,67,0.12);max-width:720px;margin:var(--space-8) auto 0}
+.footer-text{font-size:var(--text-footnote);color:var(--label-tertiary)}
+.footer-text a{color:var(--label-secondary);text-decoration:none}
+.footer-text a:hover{color:var(--label-primary)}
+@media (max-width:480px){
+  .navbar{padding:var(--space-2) var(--space-4)}
+  .navbar-link{padding:var(--space-2) var(--space-3);font-size:var(--text-caption1)}
+  .container{padding:0 var(--space-4) var(--space-8)}
+  .article-card{padding:var(--space-5);border-radius:var(--radius-2xl)}
+  .article-title{font-size:var(--text-title2)}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.article-card{animation:fadeInUp 0.3s ease-out}
+  </style>
+</head>
+<body>
+  <div class="bg-orb bg-orb--blue" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb--teal" aria-hidden="true"></div>
+
+  <nav class="navbar" role="navigation" aria-label="主导航">
+    <a href="profile.html" class="navbar-brand" aria-label="首页">
+      <span class="navbar-brand-icon">A</span>
+      <span>Alex Chen</span>
+    </a>
+    <ul class="navbar-links" role="list">
+      <li><a href="profile.html" class="navbar-link">首页</a></li>
+      <li><a href="profile.html#posts" class="navbar-link active">博客</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <a href="profile.html#posts" class="back-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      返回文章列表
+    </a>
+
+    <article class="article-card">
+      <div class="article-meta">
+        <time datetime="2026-06-08">2026 年 6 月 8 日</time>
+        <a href="tag.html?tag=frontend" class="article-tag">前端开发</a>
+      </div>
+      <h1 class="article-title">构建 HIG 兼容的组件库</h1>
+      <div class="article-body">
+
+        <p>设计系统（Design System）是连接设计与开发的桥梁。而 Apple HIG 组件库则是这套桥梁的「交通规则」。本文将带你一步步构建一套符合 HIG 规范的前端组件库。</p>
+
+        <h2>设计 Token 优先</h2>
+        <p>任何组件库的第一步都应该是建立设计 Token（Design Tokens）。Token 是设计决策的原子化表达：</p>
+        <ul>
+          <li><strong>颜色 Token</strong>：`--system-blue: #007AFF`、`--label-primary: #000000`</li>
+          <li><strong>间距 Token</strong>：`--space-4: 16px`、`--space-6: 24px`</li>
+          <li><strong>圆角 Token</strong>：`--radius-xl: 16px`、`--radius-full: 9999px`</li>
+          <li><strong>字体 Token</strong>：`--text-body: 17px`、`--text-title1: 28px`</li>
+        </ul>
+
+        <blockquote>「设计 Token 是设计系统中的单一事实来源。一次定义，处处使用。」</blockquote>
+
+        <h2>按钮组件规范</h2>
+        <p>以最常用的按钮为例，HIG 定义了清晰的层级：</p>
+        <ul>
+          <li><strong>主要按钮（Primary）</strong>：胶囊形状、蓝色背景、白色文字、600 字重、最小高度 44pt</li>
+          <li><strong>次要按钮（Secondary）</strong>：胶囊形状、蓝色文字、10% 蓝色透明背景</li>
+          <li><strong>文本按钮（Tertiary）</strong>：纯蓝色文字、无背景</li>
+          <li><strong>按下反馈</strong>：`scale(0.98)` 微缩效果</li>
+        </ul>
+
+        <h2>卡片与列表</h2>
+        <p>HIG 推荐两种卡片风格：</p>
+        <ul>
+          <li><strong>独立卡片</strong>：实色背景 + 16px 圆角 + 微妙阴影</li>
+          <li><strong>分组列表</strong>：灰色外框 + 白色内项 + inset 分隔线（起始缩进 16px）</li>
+        </ul>
+        <p>关键是一致性——所有卡片圆角保持 Concentric 关系（内层圆角 + padding = 外层圆角）。</p>
+
+        <h2>检测清单</h2>
+        <p>在发布组件前，逐一检查：</p>
+        <ul>
+          <li>所有交互元素 ≥ 44×44pt 触摸目标</li>
+          <li>文字对比度 ≥ 4.5:1（WCAG AA）</li>
+          <li>支持 Dynamic Type 字号缩放</li>
+          <li>支持 VoiceOver 旁白（`aria-label`）</li>
+          <li>按下/悬停/聚焦状态可区分</li>
+        </ul>
+
+        <p>构建 HIG 组件库不是一次性的工作，而是一个持续迭代的过程。随着 Apple 每年更新 HIG 规范，组件库也需要同步进化。</p>
+
+      </div>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <p class="footer-text">© 2026 Alex Chen · <a href="profile.html">返回首页</a></p>
+  </footer>
+</body>
+</html>

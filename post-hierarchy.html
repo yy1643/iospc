@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>网页视觉层次的艺术 — Alex Chen</title>
+  <link rel="stylesheet" href="design-tokens.css">
+  <style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+body{font-family:var(--font-system);font-size:var(--text-body);color:#000;background:#FFF;line-height:var(--line-height-normal);min-height:100vh;position:relative;overflow-x:hidden}
+:root{--label-primary:#000000;--label-secondary:rgba(60,60,67,0.6);--label-tertiary:rgba(60,60,67,0.3);--separator:rgba(60,60,67,0.12)}
+button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
+.bg-orb{position:fixed;border-radius:50%;pointer-events:none;z-index:0;filter:blur(80px);-webkit-filter:blur(80px);opacity:0.5}
+.bg-orb--purple{width:350px;height:350px;bottom:10%;left:-100px;background:radial-gradient(circle,#AF52DE,rgba(175,82,222,0.04))}
+.bg-orb--blue{width:400px;height:400px;top:-120px;right:-80px;background:radial-gradient(circle,#007AFF,rgba(0,122,255,0.04))}
+.navbar{position:sticky;top:0;z-index:var(--z-fixed);display:flex;align-items:center;justify-content:space-between;padding:var(--space-3) var(--space-6);background:rgba(255,255,255,0.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--separator);min-height:var(--touch-target-comfortable)}
+.navbar-brand{display:flex;align-items:center;gap:var(--space-3);text-decoration:none;color:var(--label-primary);font-size:var(--text-headline);font-weight:var(--font-weight-semibold)}
+.navbar-brand-icon{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--system-blue),var(--system-purple));border-radius:var(--radius-md)}
+.navbar-links{display:flex;align-items:center;gap:var(--space-1);list-style:none}
+.navbar-link{display:flex;align-items:center;min-height:var(--touch-target-min);padding:var(--space-2) var(--space-4);font-size:var(--text-footnote);font-weight:var(--font-weight-medium);color:var(--label-secondary);text-decoration:none;border-radius:var(--radius-full);transition:color var(--duration-fast) var(--ease-out),background var(--duration-fast) var(--ease-out)}
+.navbar-link:hover{color:var(--label-primary);background:var(--fill-secondary)}
+.navbar-link.active{color:var(--system-blue);background:rgba(0,122,255,0.1)}
+.container{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:0 var(--space-6) var(--space-12)}
+.back-link{display:inline-flex;align-items:center;gap:var(--space-2);margin:var(--space-6) 0 var(--space-4);font-size:var(--text-footnote);font-weight:var(--font-weight-medium);color:var(--system-blue);text-decoration:none;transition:opacity var(--duration-fast) var(--ease-out)}
+.back-link:hover{opacity:0.8}
+.back-link svg{width:16px;height:16px}
+.article-card{position:relative;z-index:1;background:rgba(255,255,255,0.65);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,0.4);border-radius:var(--radius-3xl);padding:var(--space-8);box-shadow:0 8px 32px rgba(0,0,0,0.04)}
+.article-meta{display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-4);font-size:var(--text-footnote);color:var(--label-tertiary)}
+.article-tag{display:inline-flex;font-size:var(--text-caption1);font-weight:var(--font-weight-medium);color:var(--system-blue);background:rgba(0,122,255,0.1);padding:var(--space-0-5) var(--space-2);border-radius:var(--radius-full);text-decoration:none}
+.article-tag:hover{opacity:0.8}
+.article-title{font-size:var(--text-title1);font-weight:var(--font-weight-bold);color:var(--label-primary);margin-bottom:var(--space-4);line-height:var(--line-height-snug)}
+.article-body{font-size:var(--text-body);color:var(--label-primary);line-height:1.8}
+.article-body p{margin-bottom:var(--space-4)}
+.article-body h2{font-size:var(--text-title3);font-weight:var(--font-weight-semibold);margin:var(--space-8) 0 var(--space-3);color:var(--label-primary)}
+.article-body ul{padding-left:var(--space-5);margin-bottom:var(--space-4)}
+.article-body li{margin-bottom:var(--space-2)}
+.article-body code{font-family:var(--font-mono);font-size:var(--text-footnote);background:rgba(0,122,255,0.08);padding:var(--space-0-5) var(--space-1-5);border-radius:var(--radius-sm)}
+.article-body blockquote{border-left:3px solid var(--system-blue);padding:var(--space-3) var(--space-4);margin:var(--space-4) 0;background:rgba(0,122,255,0.04);border-radius:0 var(--radius-sm) var(--radius-sm) 0;color:var(--label-secondary)}
+.footer{position:relative;z-index:1;text-align:center;padding:var(--space-10) var(--space-6) var(--space-8);border-top:1px solid rgba(60,60,67,0.12);max-width:720px;margin:var(--space-8) auto 0}
+.footer-text{font-size:var(--text-footnote);color:var(--label-tertiary)}
+.footer-text a{color:var(--label-secondary);text-decoration:none}
+.footer-text a:hover{color:var(--label-primary)}
+@media (max-width:480px){
+  .navbar{padding:var(--space-2) var(--space-4)}
+  .navbar-link{padding:var(--space-2) var(--space-3);font-size:var(--text-caption1)}
+  .container{padding:0 var(--space-4) var(--space-8)}
+  .article-card{padding:var(--space-5);border-radius:var(--radius-2xl)}
+  .article-title{font-size:var(--text-title2)}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.article-card{animation:fadeInUp 0.3s ease-out}
+  </style>
+</head>
+<body>
+  <div class="bg-orb bg-orb--blue" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb--purple" aria-hidden="true"></div>
+
+  <nav class="navbar" role="navigation" aria-label="主导航">
+    <a href="profile.html" class="navbar-brand" aria-label="首页">
+      <span class="navbar-brand-icon">A</span>
+      <span>Alex Chen</span>
+    </a>
+    <ul class="navbar-links" role="list">
+      <li><a href="profile.html" class="navbar-link">首页</a></li>
+      <li><a href="profile.html#posts" class="navbar-link active">博客</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <a href="profile.html#posts" class="back-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      返回文章列表
+    </a>
+
+    <article class="article-card">
+      <div class="article-meta">
+        <time datetime="2026-05-28">2026 年 5 月 28 日</time>
+        <a href="tag.html?tag=typography" class="article-tag">字体排印</a>
+      </div>
+      <h1 class="article-title">网页视觉层次的艺术</h1>
+      <div class="article-body">
+
+        <p>视觉层次（Visual Hierarchy）是设计中最核心也最容易被忽视的原则。它决定了用户首先看到什么、其次看到什么、以及信息之间的逻辑关系。Apple 的 Human Interface Guidelines 将「Clarity（清晰）」列为四大设计基石之首。</p>
+
+        <h2>字重比字号更重要</h2>
+        <p>很多设计师习惯用字号来区分层级，但 Apple 告诉我们：<strong>字重（Font Weight）才是更有效的手段</strong>。</p>
+        <p>观察 iOS 的字体层级：标题 1（28pt Bold）与标题 3（20pt Semibold）之间，字重变化带来的视觉差异比单纯放大字号更加清晰可辨。这也是为什么 HIG 推荐「用字重建立层级，而不仅仅是字号」。</p>
+
+        <blockquote>「在好的设计中，每一个字重、每一级字号都经过了精心考量和计算。」</blockquote>
+
+        <h2>空间的四种角色</h2>
+        <ul>
+          <li><strong>间距建立关系</strong>：相近的元素属于同一组（ proximity 原则）</li>
+          <li><strong>间距引导视线</strong>：更大的间距意味着内容的段落切换</li>
+          <li><strong>间距创造节奏</strong>：一致的间距体系让阅读体验流畅可预期</li>
+          <li><strong>间距提升可读性</strong>：充足的行高和段落间距减少阅读疲劳</li>
+        </ul>
+
+        <h2>色彩的层级作用</h2>
+        <p>在 HIG 色彩体系中，文字被精心分为四级：</p>
+        <ul>
+          <li><code>--label-primary (#000000)</code> — 最重要的标题和正文</li>
+          <li><code>--label-secondary (60% 透明度)</code> — 次要信息、辅助说明</li>
+          <li><code>--label-tertiary (30% 透明度)</code> — 占位符、时间戳等次要元素</li>
+          <li><code>--label-quaternary (18% 透明度)</code> — 最弱层级、装饰性内容</li>
+        </ul>
+        <p>这种精细的透明度梯度让信息层级一目了然，而不需要依赖蓝色链接或加粗来区分。</p>
+
+        <h2>实战建议</h2>
+        <ul>
+          <li>主标题用 Bold 28pt（Large Title）</li>
+          <li>次级标题用 Semibold 20pt（Title 3）</li>
+          <li>正文用 Regular 17pt（Body）</li>
+          <li>辅助文字用 Regular 13pt（Footnote）+ secondary 色</li>
+          <li>行高保持在 1.4–1.6 之间</li>
+        </ul>
+
+        <p>好的视觉层次就像一场精心编排的交响乐——每个元素都在正确的位置上，发出恰到好处的声音。</p>
+
+      </div>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <p class="footer-text">© 2026 Alex Chen · <a href="profile.html">返回首页</a></p>
+  </footer>
+</body>
+</html>

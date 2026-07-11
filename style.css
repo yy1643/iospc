@@ -1,0 +1,229 @@
+/**
+ * =============================================================================
+ * Apple HIG Compliant — Contact Page Styles
+ * =============================================================================
+ *
+ * Design Decisions (HIG Compliance):
+ * - SF Pro system font stack via design-tokens.css (--font-system)
+ * - 8pt grid spacing system (--space-*)
+ * - Minimum 44pt touch targets for all interactive elements
+ * - Concentric border radius (card: --radius-xl 16px, inner: --radius-lg 12px)
+ * - Solid backgrounds for optimal readability (no glass unless requested)
+ * - --label-primary (#000000) for all contact link text
+ * - No underlines on contact links — clarity and deference
+ * - Grouped list style per HIG (bg-secondary outer, bg-tertiary items)
+ * - Light/Dark mode via CSS custom properties
+ * - prefers-reduced-motion support
+ * - Accessible tap targets and focus indicators
+ * =============================================================================
+ */
+
+/* =============================================================================
+   PAGE LAYOUT
+   ============================================================================= */
+
+.contact-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: var(--space-6);
+  background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+}
+
+/* =============================================================================
+   CONTACT CARD — Grouped Style (HIG List Pattern)
+   ============================================================================= */
+
+.contact-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--bg-grouped-secondary);
+  border-radius: var(--radius-2xl);        /* 20px — HIG concentric */
+  padding: var(--space-8);
+  box-shadow: var(--shadow-lg);
+}
+
+/* =============================================================================
+   HEADER
+   ============================================================================= */
+
+.contact-header {
+  text-align: center;
+  margin-bottom: var(--space-8);
+}
+
+.contact-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--system-blue);
+  background: rgba(0, 122, 255, 0.1);
+  border-radius: var(--radius-xl);
+}
+
+.contact-title {
+  font-size: var(--text-title1);           /* 28px — SF Pro Display */
+  font-weight: var(--font-weight-bold);
+  color: var(--label-primary);
+  margin-bottom: var(--space-2);
+  letter-spacing: var(--tracking-tight);
+}
+
+.contact-subtitle {
+  font-size: var(--text-subhead);          /* 15px — SF Pro Text */
+  color: var(--label-secondary);
+  line-height: var(--line-height-relaxed);
+  max-width: 300px;
+  margin: 0 auto;
+}
+
+/* =============================================================================
+   CONTACT LIST — Grouped List (HIG Pattern)
+   ============================================================================= */
+
+.contact-list {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-grouped-primary);
+  border-radius: var(--radius-xl);         /* 16px — outer card radius */
+  overflow: hidden;
+}
+
+.contact-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  min-height: var(--touch-target-min);     /* 44px — iOS minimum touch target */
+  background: var(--bg-grouped-secondary);
+  transition: background var(--duration-fast) var(--ease-out);
+}
+
+.contact-item:hover {
+  background: var(--system-gray6);
+}
+
+/* Separator between items (inset, per HIG list style) */
+.contact-item + .contact-item {
+  border-top: 1px solid var(--separator);
+  margin-left: var(--space-4);
+  padding-left: calc( var(--space-4) + 22px + var(--space-4) );
+}
+
+/* =============================================================================
+   CONTACT ITEM ICON
+   ============================================================================= */
+
+.contact-item-icon {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--system-blue);
+  background: rgba(0, 122, 255, 0.1);
+  border-radius: var(--radius-lg);         /* 12px — concentric with card */
+}
+
+/* =============================================================================
+   CONTACT ITEM BODY
+   ============================================================================= */
+
+.contact-item-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  min-width: 0;                           /* enable text truncation */
+}
+
+.contact-item-label {
+  font-size: var(--text-caption1);         /* 12px */
+  font-weight: var(--font-weight-semibold);
+  color: var(--label-tertiary);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+}
+
+/* =============================================================================
+   ★ CRITICAL: CONTACT LINKS — PURE BLACK, NO UNDERLINE ★
+   ============================================================================= */
+
+.contact-link {
+  font-size: var(--text-body);             /* 17px — SF Pro Text */
+  font-weight: var(--font-weight-regular);
+  color: var(--label-primary);             /* #000000 Light / #FFFFFF Dark */
+  text-decoration: none;                   /* remove default blue underline */
+  transition: opacity var(--duration-fast) var(--ease-out);
+  word-break: break-all;
+}
+
+/* Hover: subtle opacity change only — no color shift, no underline */
+.contact-link:hover {
+  opacity: 0.7;
+}
+
+/* Active (press) feedback */
+.contact-link:active {
+  opacity: 0.5;
+}
+
+/* Focus-visible ring for keyboard navigation (HIG accessibility) */
+.contact-link:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+  border-radius: var(--radius-sm);
+}
+
+/* =============================================================================
+   FOOTER
+   ============================================================================= */
+
+.contact-footer {
+  text-align: center;
+  font-size: var(--text-footnote);         /* 13px */
+  color: var(--label-secondary);
+  margin-top: var(--space-6);
+  line-height: var(--line-height-relaxed);
+}
+
+/* =============================================================================
+   RESPONSIVE — Compact Breakpoint
+   ============================================================================= */
+
+@media (max-width: 480px) {
+  .contact-page {
+    padding: var(--space-4);
+    align-items: flex-start;
+    padding-top: var(--space-10);
+  }
+
+  .contact-card {
+    padding: var(--space-6);
+    border-radius: var(--radius-xl);
+  }
+
+  .contact-title {
+    font-size: var(--text-title2);         /* 22px — compact */
+  }
+
+  .contact-link {
+    font-size: var(--text-subhead);        /* 15px — compact */
+  }
+}
+
+/* =============================================================================
+   REDUCED MOTION
+   ============================================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-item,
+  .contact-link {
+    transition-duration: 0.01ms !important;
+  }
+}

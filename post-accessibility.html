@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>WCAG AA × Apple HIG 实战手册 — Alex Chen</title>
+  <link rel="stylesheet" href="design-tokens.css">
+  <style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+body{font-family:var(--font-system);font-size:var(--text-body);color:#000;background:#FFF;line-height:var(--line-height-normal);min-height:100vh;position:relative;overflow-x:hidden}
+:root{--label-primary:#000000;--label-secondary:rgba(60,60,67,0.6);--label-tertiary:rgba(60,60,67,0.3);--separator:rgba(60,60,67,0.12)}
+button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
+.bg-orb{position:fixed;border-radius:50%;pointer-events:none;z-index:0;filter:blur(80px);-webkit-filter:blur(80px);opacity:0.5}
+.bg-orb--purple{width:350px;height:350px;bottom:10%;left:-100px;background:radial-gradient(circle,#AF52DE,rgba(175,82,222,0.04))}
+.bg-orb--blue{width:400px;height:400px;top:-120px;right:-80px;background:radial-gradient(circle,#007AFF,rgba(0,122,255,0.04))}
+.navbar{position:sticky;top:0;z-index:var(--z-fixed);display:flex;align-items:center;justify-content:space-between;padding:var(--space-3) var(--space-6);background:rgba(255,255,255,0.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--separator);min-height:var(--touch-target-comfortable)}
+.navbar-brand{display:flex;align-items:center;gap:var(--space-3);text-decoration:none;color:var(--label-primary);font-size:var(--text-headline);font-weight:var(--font-weight-semibold)}
+.navbar-brand-icon{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--system-blue),var(--system-purple));border-radius:var(--radius-md)}
+.navbar-links{display:flex;align-items:center;gap:var(--space-1);list-style:none}
+.navbar-link{display:flex;align-items:center;min-height:var(--touch-target-min);padding:var(--space-2) var(--space-4);font-size:var(--text-footnote);font-weight:var(--font-weight-medium);color:var(--label-secondary);text-decoration:none;border-radius:var(--radius-full);transition:color var(--duration-fast) var(--ease-out),background var(--duration-fast) var(--ease-out)}
+.navbar-link:hover{color:var(--label-primary);background:var(--fill-secondary)}
+.navbar-link.active{color:var(--system-blue);background:rgba(0,122,255,0.1)}
+.container{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:0 var(--space-6) var(--space-12)}
+.back-link{display:inline-flex;align-items:center;gap:var(--space-2);margin:var(--space-6) 0 var(--space-4);font-size:var(--text-footnote);font-weight:var(--font-weight-medium);color:var(--system-blue);text-decoration:none;transition:opacity var(--duration-fast) var(--ease-out)}
+.back-link:hover{opacity:0.8}
+.back-link svg{width:16px;height:16px}
+.article-card{position:relative;z-index:1;background:rgba(255,255,255,0.65);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,0.4);border-radius:var(--radius-3xl);padding:var(--space-8);box-shadow:0 8px 32px rgba(0,0,0,0.04)}
+.article-meta{display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-4);font-size:var(--text-footnote);color:var(--label-tertiary)}
+.article-tag{display:inline-flex;font-size:var(--text-caption1);font-weight:var(--font-weight-medium);color:var(--system-blue);background:rgba(0,122,255,0.1);padding:var(--space-0-5) var(--space-2);border-radius:var(--radius-full);text-decoration:none}
+.article-tag:hover{opacity:0.8}
+.article-title{font-size:var(--text-title1);font-weight:var(--font-weight-bold);color:var(--label-primary);margin-bottom:var(--space-4);line-height:var(--line-height-snug)}
+.article-body{font-size:var(--text-body);color:var(--label-primary);line-height:1.8}
+.article-body p{margin-bottom:var(--space-4)}
+.article-body h2{font-size:var(--text-title3);font-weight:var(--font-weight-semibold);margin:var(--space-8) 0 var(--space-3);color:var(--label-primary)}
+.article-body h3{font-size:var(--text-headline);font-weight:var(--font-weight-semibold);margin:var(--space-6) 0 var(--space-2);color:var(--label-primary)}
+.article-body ul{padding-left:var(--space-5);margin-bottom:var(--space-4)}
+.article-body li{margin-bottom:var(--space-2)}
+.article-body code{font-family:var(--font-mono);font-size:var(--text-footnote);background:rgba(0,122,255,0.08);padding:var(--space-0-5) var(--space-1-5);border-radius:var(--radius-sm)}
+.article-body blockquote{border-left:3px solid var(--system-blue);padding:var(--space-3) var(--space-4);margin:var(--space-4) 0;background:rgba(0,122,255,0.04);border-radius:0 var(--radius-sm) var(--radius-sm) 0;color:var(--label-secondary)}
+.footer{position:relative;z-index:1;text-align:center;padding:var(--space-10) var(--space-6) var(--space-8);border-top:1px solid rgba(60,60,67,0.12);max-width:720px;margin:var(--space-8) auto 0}
+.footer-text{font-size:var(--text-footnote);color:var(--label-tertiary)}
+.footer-text a{color:var(--label-secondary);text-decoration:none}
+.footer-text a:hover{color:var(--label-primary)}
+@media (max-width:480px){
+  .navbar{padding:var(--space-2) var(--space-4)}
+  .navbar-link{padding:var(--space-2) var(--space-3);font-size:var(--text-caption1)}
+  .container{padding:0 var(--space-4) var(--space-8)}
+  .article-card{padding:var(--space-5);border-radius:var(--radius-2xl)}
+  .article-title{font-size:var(--text-title2)}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.article-card{animation:fadeInUp 0.3s ease-out}
+  </style>
+</head>
+<body>
+  <div class="bg-orb bg-orb--blue" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb--purple" aria-hidden="true"></div>
+
+  <nav class="navbar" role="navigation" aria-label="主导航">
+    <a href="profile.html" class="navbar-brand" aria-label="首页">
+      <span class="navbar-brand-icon">A</span>
+      <span>Alex Chen</span>
+    </a>
+    <ul class="navbar-links" role="list">
+      <li><a href="profile.html" class="navbar-link">首页</a></li>
+      <li><a href="profile.html#posts" class="navbar-link active">博客</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <a href="profile.html#posts" class="back-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      返回文章列表
+    </a>
+
+    <article class="article-card">
+      <div class="article-meta">
+        <time datetime="2026-05-15">2026 年 5 月 15 日</time>
+        <a href="tag.html?tag=accessibility" class="article-tag">无障碍</a>
+      </div>
+      <h1 class="article-title">WCAG AA × Apple HIG 实战手册</h1>
+      <div class="article-body">
+
+        <p>很多设计师认为「无障碍设计会限制创意」，但 Apple 的 Human Interface Guidelines 从一开始就将无障碍（Accessibility）作为核心设计原则。实际上，HIG 与 WCAG 2.1 AA 标准高度兼容——好的设计本身就是无障碍的。</p>
+
+        <h2>对比度：4.5:1 不是限制，是指南</h2>
+        <p>WCAG AA 要求正常文字至少 4.5:1、大文字至少 3:1 的对比度。Apple HIG 的色彩体系中：</p>
+        <ul>
+          <li><code>--label-primary (#000000)</code> 在白色背景上对比度 = 21:1（远超标准）</li>
+          <li><code>--label-secondary (rgba(60,60,67,0.6))</code> 在白色背景上 ≈ 6.5:1（通过 AA）</li>
+          <li><code>--label-tertiary (rgba(60,60,67,0.3))</code> 在白色背景上 ≈ 3.2:1（仅限大文字/装饰）</li>
+        </ul>
+
+        <blockquote>「无障碍不是功能的子集，而是优秀设计的自然结果。」—— Apple</blockquote>
+
+        <h2>触控目标：44pt 法则</h2>
+        <p>iOS HIG 规定所有可交互元素的最小触控区域为 44×44pt。这不仅方便了普通用户，对有运动障碍的用户更是至关重要。WCAG 2.5.5 建议的 44×44px 目标尺寸与此完全一致。</p>
+
+        <h2>屏幕阅读器支持</h2>
+        <p>Apple 的 VoiceOver 与 Web 的 ARIA（Accessible Rich Internet Applications）标准一脉相承。实践中需要：</p>
+        <ul>
+          <li>为所有图标按钮添加 <code>aria-label</code></li>
+          <li>使用语义化 HTML 标签（<code>&lt;nav&gt;</code>、<code>&lt;main&gt;</code>、<code>&lt;article&gt;</code>）</li>
+          <li>为自定义组件添加 <code>role</code> 属性</li>
+          <li>确保焦点顺序与视觉顺序一致</li>
+        </ul>
+
+        <h2>Dynamic Type 支持</h2>
+        <p>iOS 用户可以在设置中调整全局字体大小。Web 实现中：</p>
+        <ul>
+          <li>避免使用固定 px 单位设置字号（使用 rem/em 或 CSS 变量）</li>
+          <li>确保容器可以随文字扩展而调整高度</li>
+          <li>测试最大字号下布局是否仍然可用</li>
+        </ul>
+
+        <h2>减少动效</h2>
+        <p>HIG 推荐通过 <code>prefers-reduced-motion</code> 媒体查询为前庭障碍用户关闭动画：</p>
+        <pre style="background:rgba(0,0,0,0.03);padding:var(--space-4);border-radius:var(--radius-lg);overflow-x:auto;font-family:var(--font-mono);font-size:var(--text-footnote);line-height:1.6"><code>@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}</code></pre>
+
+        <p>无障碍不是项目的终点，而是设计过程中持续关注的维度。将 WCAG 检查点融入日常的开发流程，比在项目末期集中返修要高效得多。</p>
+
+      </div>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <p class="footer-text">© 2026 Alex Chen · <a href="profile.html">返回首页</a></p>
+  </footer>
+</body>
+</html>
